@@ -17,12 +17,18 @@ from steam.steamid import SteamID
 from . import ansi, cm_transport, steam_auth
 from .cdn_client_pool import Server
 from .console_authenticator import ConsoleAuthenticator
+from .eresults import eresult, members
 from .errors import ContentDownloaderException
 
 _LOG = logging.getLogger("Steam3Session")
 
 PROTOCOL_VERSION = 65580
 CLIENT_PACKAGE_VERSION = 1771
+
+
+# results that mean a saved login token was refused (SteamKit also has InvalidSignature; the steam
+# library may not, which members() allows for)
+_ACCESS_TOKEN_REJECTED = members("InvalidPassword", "InvalidSignature", "AccessDenied", "Expired", "Revoked")
 
 
 @dataclass
@@ -252,7 +258,7 @@ class Steam3Session:
         if response is None:
             return None
 
-        return EResult(response.body.eresult)
+        return eresult(response.body.eresult)
 
     def _handle_log_on_result(self, result):
         """Port of the LogOnCallback handler. Returns True when logged on."""
@@ -261,21 +267,14 @@ class Steam3Session:
             self._abort(False)
             return False
 
-        result = EResult(result)
+        result = eresult(result)
 
         is_steam_guard = result == EResult.AccountLogonDenied
         is_2fa = result == EResult.AccountLoginDeniedNeedTwoFactor
         is_access_token = (
             self.config.remember_password
             and self.logon_details.access_token is not None
-            and result
-            in (
-                EResult.InvalidPassword,
-                EResult.InvalidSignature,
-                EResult.AccessDenied,
-                EResult.Expired,
-                EResult.Revoked,
-            )
+            and result in _ACCESS_TOKEN_REJECTED
         )
 
         if is_steam_guard or is_2fa or is_access_token:
@@ -348,7 +347,7 @@ class Steam3Session:
         return self.is_logged_on
 
     def _license_list_callback(self, message):
-        result = EResult(message.body.eresult)
+        result = eresult(message.body.eresult)
 
         if result != EResult.OK:
             print(f"Unable to get license list: {result.name} ")
@@ -487,7 +486,7 @@ class Steam3Session:
             print(f"Got depot key for {depot_id} result: Timeout")
             return
 
-        result = EResult(depot_key.eresult)
+        result = eresult(depot_key.eresult)
 
         print(f"Got depot key for {depot_key.depot_id} result: {result.name}")
 
@@ -562,7 +561,7 @@ class Steam3Session:
             completion.set(None)
             return
 
-        result = EResult(response.eresult)
+        result = eresult(response.eresult)
 
         print(f"Got CDN auth token for {server.host} result: {result.name} (expires {response.expiration_time})")
 
@@ -583,7 +582,7 @@ class Steam3Session:
             print("Retrieved 0 beta keys with result: Timeout")
             return
 
-        print(f"Retrieved {len(response.betapasswords)} beta keys with result: {EResult(response.eresult).name}")
+        print(f"Retrieved {len(response.betapasswords)} beta keys with result: {eresult(response.eresult).name}")
 
         for entry in response.betapasswords:
             key = bytes.fromhex(entry.betapassword)
@@ -605,7 +604,7 @@ class Steam3Session:
         if response is None:
             raise ContentDownloaderException(f"Timeout while retrieving file details for pubfile {pub_file}.")
 
-        result = EResult(response.header.eresult)
+        result = eresult(response.header.eresult)
 
         if result == EResult.OK:
             details = response.body.publishedfiledetails
@@ -624,7 +623,7 @@ class Steam3Session:
         if response is None:
             raise ContentDownloaderException(f"Timeout while retrieving UGC details for {ugc_handle}.")
 
-        result = EResult(response.eresult)
+        result = eresult(response.eresult)
 
         if result == EResult.OK:
             return response
