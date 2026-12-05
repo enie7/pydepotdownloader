@@ -14,7 +14,7 @@ from steam.enums import EResult, EType
 from steam.enums.emsg import EMsg
 from steam.steamid import SteamID
 
-from . import ansi, steam_auth
+from . import ansi, cm_transport, steam_auth
 from .cdn_client_pool import Server
 from .console_authenticator import ConsoleAuthenticator
 from .errors import ContentDownloaderException
@@ -55,6 +55,8 @@ class Steam3Session:
         self.app_beta_passwords = {}
 
         self.steam_client = SteamClient()
+        if cm_transport.wanted(config.use_websocket):
+            cm_transport.configure(self.steam_client)
         self.authentication = steam_auth.SteamAuthentication()
 
         self.b_aborted = False

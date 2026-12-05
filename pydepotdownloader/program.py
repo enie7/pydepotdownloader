@@ -78,6 +78,7 @@ def main(args=None):
 
     config.remember_password = has_parameter("-remember-password")
     config.use_qr_code = has_parameter("-qr")
+    config.use_websocket = has_parameter("-websocket")
     config.skip_app_confirmation = has_parameter("-no-mobile")
 
     if username is None:
@@ -411,6 +412,7 @@ def print_usage():
     print("  -remember-password       - if set, remember the password for subsequent logins of this user.")
     print("                             use -username <username> -remember-password as login credentials.")
     print("  -qr                      - display a login QR code to be scanned with the Steam mobile app")
+    print("  -websocket               - connect to Steam over WebSockets (automatic when HTTPS_PROXY is set)")
     print(
         "  -no-mobile               - prefer entering a 2FA code instead of prompting to accept in the Steam mobile app"
     )

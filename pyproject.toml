@@ -26,6 +26,8 @@ dependencies = [
     "steam[client]>=1.4.4",
     "requests>=2.28",
     "qrcode>=7.4",
+    # WebSocket connection to Steam (cm_transport), needed behind an HTTPS proxy
+    "wsproto>=1.2",
     # Some depots ship Zstd compressed chunks, and the standard library only has a zstd module
     # from 3.14 on, so on anything older this is not optional.
     "zstandard>=0.22; python_version < '3.14'",
