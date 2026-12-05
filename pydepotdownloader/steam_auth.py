@@ -18,6 +18,7 @@ from steam.enums import EOSType, EResult
 from steam.protobufs import steammessages_auth_pb2 as auth_pb
 
 from . import http_client_factory
+from .eresults import eresult
 
 API_BASE = "https://api.steampowered.com/IAuthenticationService/"
 
@@ -60,8 +61,8 @@ def get_os_type():
 
 class AuthenticationException(Exception):
     def __init__(self, message, result):
-        super().__init__(f"{message} ({EResult(result).name}).")
-        self.result = EResult(result)
+        super().__init__(f"{message} ({eresult(result).name}).")
+        self.result = eresult(result)
 
 
 class AuthSessionDetails:
@@ -283,7 +284,7 @@ class SteamAuthentication:
         else:
             http_response = self.session.post(url, data={"input_protobuf_encoded": encoded}, timeout=30)
 
-        result = EResult(int(http_response.headers.get("x-eresult", EResult.OK)))
+        result = eresult(http_response.headers.get("x-eresult", EResult.OK))
 
         if result not in allowed_results:
             raise AuthenticationException(error_message or f"Failed to call {method}", result)
