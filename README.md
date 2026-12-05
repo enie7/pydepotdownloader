@@ -179,6 +179,7 @@ Parameter                | Description
 `-credentials <file>`    | read the username and password from a local file (default: `credentials.txt`).
 `-remember-password`     | remember the login for subsequent runs of this user.
 `-qr`                    | display a login QR code to be scanned with the Steam mobile app.
+`-websocket`             | connect to Steam over WebSockets instead of TCP (automatic behind an HTTPS proxy, see below).
 `-no-mobile`             | prefer entering a 2FA code instead of prompting to accept in the Steam mobile app.
 `-dir <installdir>`      | the directory in which to place downloaded files.
 `-filelist <file.txt>`   | list of files to download, one per line, `regex:` prefix for regex matching.
@@ -190,6 +191,22 @@ Parameter                | Description
 `-use-lancache`          | forces downloads over the local network via a Lancache instance.
 `-debug`                 | enable verbose debug logging.
 `-V`, `--version`        | print version and runtime.
+
+## Behind a proxy
+
+Set `HTTPS_PROXY` (and `HTTP_PROXY`, for CDN servers reached over plain HTTP); `NO_PROXY` is honoured.
+Web API and CDN requests go through it as usual. The login connection then switches to WebSockets
+(`wss://<host>/cmsocket/` via `CONNECT`), because Steam's TCP endpoints are bare IP addresses on port
+27017, while its WebSocket endpoints are hostnames. A proxy with a hostname allowlist needs:
+
+Host | Port | For
+--- | --- | ---
+`api.steampowered.com` | 443 | Web API, server lists
+`*.steamserver.net` | 443 and 27000-27100 | login (WebSocket connection managers)
+`*.steamcontent.com` | 443, 80 | content servers
+
+Steam can also hand out ISP-hosted caches as content servers; if the proxy refuses one, it is marked
+bad and another server is used.
 
 ## Files on disk
 
@@ -356,6 +373,7 @@ SteamKit2 `Authentication` | `pydepotdownloader/steam_auth.py`
 (protobuf-net) | `pydepotdownloader/protobuf_net.py`
 (new) | `pydepotdownloader/credentials_file.py`
 (new) | `pydepotdownloader/errors.py`
+SteamKit2 `WebSocketConnection` | `pydepotdownloader/cm_transport.py`
 
 ## License
 

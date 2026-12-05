@@ -36,4 +36,6 @@ class DownloadConfig:
     login_id: int = None
 
     use_qr_code: bool = False
+    # WebSocket CMs (cm_transport); also on whenever an HTTPS proxy is configured
+    use_websocket: bool = False
     skip_app_confirmation: bool = False
